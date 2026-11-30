@@ -57,7 +57,7 @@ export default async function DashboardPage() {
                 className="max-h-11 w-auto max-w-[42vw] object-contain md:max-w-[260px]"
               />
             ) : (
-              <span className="text-xl font-extrabold tracking-tight md:text-3xl">
+              <span               className="whitespace-nowrap text-lg font-extrabold tracking-tight md:text-3xl">
                 Pizzería Planeta
               </span>
             )}
@@ -83,7 +83,7 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        <h1 className="absolute left-1/2 hidden -translate-x-1/2 text-2xl font-bold md:block">
+        <h1 className="absolute left-1/2 hidden -translate-x-1/2 text-2xl font-bold lg:block">
           Panel operativo
         </h1>
 
@@ -93,7 +93,7 @@ export default async function DashboardPage() {
           className="flex items-center gap-3 rounded-xl p-1 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:gap-6"
         >
           <div className="text-right">
-            <p className="text-sm font-bold uppercase md:text-base">
+            <p className="hidden text-sm font-bold uppercase sm:block md:text-base">
               {isAdmin ? "ADMINISTRADOR" : "CAJERO"}
             </p>
             <p className="hidden text-xs text-slate-300 sm:block">
@@ -126,17 +126,20 @@ export default async function DashboardPage() {
       </header>
 
       {/* Distribución principal */}
-      <div className="grid min-h-[calc(100vh-68px)] grid-cols-1 gap-6 p-4 md:p-6 lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-8 lg:px-8 lg:py-8">
+      <div className="grid min-h-[calc(100vh-68px)] grid-cols-1 gap-6 p-4 md:p-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:py-8">
         {/* Menú lateral */}
-        <aside className="order-first flex flex-col rounded-3xl border border-[#D8E1EC] bg-white p-4 shadow-md lg:order-last lg:min-h-[calc(100vh-105px)] lg:p-5">
-          <nav className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-2 lg:overflow-visible lg:pb-0">
+        <aside className="order-first flex flex-col rounded-3xl border border-[#D8E1EC] bg-white p-4 shadow-md lg:min-h-[calc(100vh-105px)] lg:p-5">
+          <nav
+            aria-label="Navegación principal"
+            className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-col lg:gap-2"
+          >
             {menuItems
               .filter((item) => item.show)
               .map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={`flex min-h-11 min-w-fit items-center justify-start rounded-lg border px-4 py-2.5 text-sm font-bold transition hover:bg-slate-50 lg:w-full ${
+                  className={`flex min-h-11 min-w-0 items-center justify-center rounded-lg border px-3 py-2.5 text-center text-sm font-bold transition hover:bg-slate-50 lg:w-full lg:justify-start lg:px-4 lg:text-left ${
                     item.label === "Comandas"
                       ? "border-[#F2D1CB] bg-[#FDF1EE] text-[#B93A31]"
                       : "border-transparent bg-white text-[#26374D] hover:border-[#D8E1EC]"
@@ -169,7 +172,7 @@ export default async function DashboardPage() {
         </aside>
 
         {/* Contenido del dashboard */}
-        <section className="order-last min-w-0 lg:order-first">
+        <section className="order-last min-w-0">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#64748B]">

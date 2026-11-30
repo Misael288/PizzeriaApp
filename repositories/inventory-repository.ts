@@ -84,7 +84,6 @@ const listInventoryCatalog = () =>
 
 const listProductsForRecipe = () =>
   prisma.productos.findMany({
-    where: { tipo_producto: "PIZZA" },
     orderBy: { nombre: "asc" },
     select: {
       id_producto: true,
@@ -318,7 +317,6 @@ const replaceRecipe = (productId: number, data: RecipeInput) =>
       },
     });
     if (!product) return "PRODUCT_NOT_FOUND" as const;
-    if (product.tipo_producto !== "PIZZA") return "PRODUCT_NOT_FOUND" as const;
     if (
       data.sizeId !== null &&
       !product.producto_tamanos.some((size) => size.id_tamano === data.sizeId)

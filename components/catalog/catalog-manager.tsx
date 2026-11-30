@@ -9,6 +9,8 @@ import {
   type FormEvent,
 } from "react";
 
+import { ProductImage } from "@/components/catalog/product-image";
+
 type UserRole = "ADMIN" | "CASHIER";
 
 type Category = {
@@ -146,6 +148,8 @@ export function CatalogManager({ role }: CatalogManagerProps) {
     "PIZZA",
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [hasLoadedCatalog, setHasLoadedCatalog] = useState(false);
+  const [catalogLoadError, setCatalogLoadError] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [categoryName, setCategoryName] = useState("");
@@ -179,7 +183,10 @@ export function CatalogManager({ role }: CatalogManagerProps) {
       setCategories(data.categories);
       setProducts(data.products);
       setSizes(data.sizes);
+      setHasLoadedCatalog(true);
+      setCatalogLoadError(false);
     } catch (loadError: unknown) {
+      setCatalogLoadError(true);
       setError(
         loadError instanceof Error
           ? loadError.message
@@ -201,10 +208,13 @@ export function CatalogManager({ role }: CatalogManagerProps) {
           setCategories(data.categories);
           setProducts(data.products);
           setSizes(data.sizes);
+          setHasLoadedCatalog(true);
+          setCatalogLoadError(false);
           setError("");
         }
       } catch (loadError: unknown) {
         if (isCurrent) {
+          setCatalogLoadError(true);
           setError(
             loadError instanceof Error
               ? loadError.message
@@ -595,7 +605,7 @@ export function CatalogManager({ role }: CatalogManagerProps) {
               ADMINISTRACIÓN DEL CATÁLOGO
             </span>
 
-            <p className="mt-4 text-sm font-semibold uppercase tracking-widest text-red-300">
+            <p className="mt-4 text-sm font-semibold uppercase tracking-widest text-blue-300">
               Pizzería Planeta
             </p>
 
@@ -610,13 +620,18 @@ export function CatalogManager({ role }: CatalogManagerProps) {
             </p>
           </div>
 
-          <a
-            href="/dashboard"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D94B3D] px-6 py-3 font-semibold text-white shadow-lg transition hover:bg-[#B93A31] focus:outline-none focus:ring-4 focus:ring-red-400/30"
-          >
-            <span aria-hidden="true">←</span>
-            Volver al panel
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-extrabold tracking-[0.12em] text-white">
+              {isAdmin ? "ADMINISTRADOR" : "CAJERO"}
+            </span>
+            <a
+              href="/dashboard"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D94B3D] px-6 py-3 font-semibold text-white shadow-lg transition hover:bg-[#B93A31] focus:outline-none focus:ring-4 focus:ring-blue-400/30"
+            >
+              <span aria-hidden="true">←</span>
+              Volver al panel
+            </a>
+          </div>
         </div>
       </header>
 
@@ -628,7 +643,22 @@ export function CatalogManager({ role }: CatalogManagerProps) {
           className="mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm"
         >
           <span className="font-bold">!</span>
-          <p>{error}</p>
+          <div className="flex-1">
+            <p>{error}</p>
+            {catalogLoadError && hasLoadedCatalog && (
+              <p className="mt-1 text-xs">
+                Se muestran datos de la última carga correcta, sin actualizar.
+              </p>
+            )}
+          </div>
+          <button
+            className="font-semibold underline"
+            disabled={isLoading}
+            onClick={() => void loadCatalog()}
+            type="button"
+          >
+            Reintentar
+          </button>
         </div>
       )}
 
@@ -642,6 +672,26 @@ export function CatalogManager({ role }: CatalogManagerProps) {
         </div>
       )}
 
+      {isLoading && !hasLoadedCatalog && (
+        <p
+          className="rounded-2xl bg-white p-6 text-center text-slate-600"
+          role="status"
+        >
+          Cargando catálogo...
+        </p>
+      )}
+      {!isLoading && !hasLoadedCatalog && (
+        <p
+          className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-amber-900"
+          role="status"
+        >
+          No se muestran contadores ni listas hasta que el catálogo cargue
+          correctamente.
+        </p>
+      )}
+
+      {hasLoadedCatalog && (
+        <>
       {/* RESUMEN */}
 
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1400,23 +1450,13 @@ export function CatalogManager({ role }: CatalogManagerProps) {
                     className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
                   >
                     <div className="relative flex h-48 items-center justify-center overflow-hidden bg-slate-100">
-                      {product.imagen ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          alt={product.nombre}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                          src={product.imagen}
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
-                          <span className="text-5xl">
-                            {product.tipo_producto === "PIZZA" ? "🍕" : "🥤"}
-                          </span>
-                          <span className="mt-3 text-xs font-medium uppercase tracking-widest text-slate-400">
-                            Pizzería Planeta
-                          </span>
-                        </div>
-                      )}
+                      <ProductImage
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        fallbackClassName="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-5xl"
+                        name={product.nombre}
+                        src={product.imagen}
+                        type={product.tipo_producto}
+                      />
 
                       <span className="absolute left-3 top-3 max-w-[65%] truncate rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#071C3B] shadow-sm backdrop-blur">
                         {product.categorias.nombre}
@@ -1531,6 +1571,8 @@ export function CatalogManager({ role }: CatalogManagerProps) {
             </div>
           </section>
         </div>
+        </>
+      )}
         </>
       )}
     </div>

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { ProductImage } from "@/components/catalog/product-image";
 import { TransferDetails } from "@/components/payments/transfer-details";
 import { TrackingQr } from "@/components/orders/tracking-qr";
+import { selectAvailableVariant } from "@/lib/catalog/menu-rules";
 import type {
   PublicPaymentOptions,
   TransferAccountDetails,
@@ -204,18 +205,17 @@ export function PublicMenu({
   }, [selectedPaymentMethod?.name]);
 
   const addProduct = (product: MenuProduct) => {
-    const sizeId = product.producto_tamanos.length
-      ? Number(
-          selectedSizes[product.id_producto] ??
-            (product.producto_tamanos.find((size) => size.disponible) ??
-              product.producto_tamanos[0]).id_tamano,
-        )
-      : null;
-    const selectedSize = product.producto_tamanos.find(
-      (size) => size.id_tamano === sizeId,
+    const selectedSize = selectAvailableVariant(
+      product.producto_tamanos,
+      selectedSizes[product.id_producto],
     );
+    const sizeId = selectedSize?.id_tamano ?? null;
     if (!product.disponible || (selectedSize && !selectedSize.disponible)) {
       setError("Ese producto o tamaño está agotado.");
+      return;
+    }
+    if (product.producto_tamanos.length > 0 && !selectedSize) {
+      setError("Ese producto no tiene tamaños disponibles.");
       return;
     }
     const extras = selectedExtras[product.id_producto] ?? [];
@@ -312,7 +312,7 @@ export function PublicMenu({
     return (
       <main className="planeta-screen min-h-screen bg-stone-100 px-4 py-10 sm:px-6">
         <section className="mx-auto max-w-2xl rounded-3xl bg-white p-8 text-center shadow-sm">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-red-700">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
             Pedido recibido
           </p>
           <h1 className="mt-3 text-3xl font-bold text-stone-900">
@@ -366,7 +366,7 @@ export function PublicMenu({
       <header className="bg-[#25364B] px-4 py-5 text-white sm:px-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-red-300">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-blue-300">
               Menú digital
             </p>
             <h1 className="mt-1 text-2xl font-black sm:text-3xl">
@@ -439,22 +439,15 @@ export function PublicMenu({
                   className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
                   key={product.id_producto}
                 >
-                  {product.imagen ? (
-                    <Image
-                      alt={product.nombre}
-                      className="h-44 w-full object-cover"
-                      height={360}
-                      unoptimized
-                      src={product.imagen}
-                      width={640}
-                    />
-                  ) : (
-                    <div className="flex h-44 items-center justify-center bg-red-50 text-5xl">
-                      🍕
-                    </div>
-                  )}
+                  <ProductImage
+                    className="h-44 w-full object-cover"
+                    fallbackClassName="flex h-44 w-full items-center justify-center bg-stone-100 text-5xl"
+                    name={product.nombre}
+                    src={product.imagen}
+                    type={product.tipo_producto}
+                  />
                   <div className="p-5">
-                    <p className="text-xs font-bold uppercase tracking-wide text-red-700">
+                    <p className="text-xs font-bold uppercase tracking-wide text-blue-700">
                       {product.categorias.nombre}
                     </p>
                     <h3 className="mt-1 text-lg font-bold">{product.nombre}</h3>
@@ -480,8 +473,13 @@ export function PublicMenu({
                             }))
                           }
                           value={
-                            selectedSizes[product.id_producto] ??
-                            String(product.producto_tamanos[0].id_tamano)
+                            String(
+                              selectAvailableVariant(
+                                product.producto_tamanos,
+                                selectedSizes[product.id_producto],
+                              )?.id_tamano ??
+                                product.producto_tamanos[0].id_tamano,
+                            )
                           }
                         >
                           {product.producto_tamanos.map((size) => (

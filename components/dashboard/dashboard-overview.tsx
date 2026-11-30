@@ -156,7 +156,7 @@ export function DashboardOverview() {
 
       <section
         aria-label="Resumen operativo"
-        className="grid grid-cols-2 gap-3 sm:gap-4 2xl:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
       >
         {metrics.map((metric) => (
           <article

@@ -183,7 +183,7 @@ export function SalesReport() {
       {report && (
         <>
           <section className="grid gap-4 sm:grid-cols-2">
-            <article className="rounded-2xl border border-l-4 border-l-red-700 border-stone-200 bg-white p-5 shadow-sm">
+            <article className="rounded-2xl border border-l-4 border-l-[#3280EE] border-stone-200 bg-white p-5 shadow-sm">
               <p className="text-sm font-semibold text-stone-600">
                 Ventas cobradas
               </p>

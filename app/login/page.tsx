@@ -91,7 +91,7 @@ export default function LoginPage() {
       <section className="flex w-full md:w-1/2 items-center justify-center bg-stone-100 px-4 py-12">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
           <div className="mb-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-700">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">
               Pizzería
             </p>
 
@@ -146,7 +146,7 @@ export default function LoginPage() {
                 Nombre completo
                 <input
                   autoComplete="name"
-                  className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                  className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
                   maxLength={150}
                   onChange={(event) => setName(event.target.value)}
                   required
@@ -158,7 +158,7 @@ export default function LoginPage() {
               Correo
               <input
                 autoComplete="username"
-                className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
                 maxLength={254}
                 onChange={(event) =>
                   setEmail(event.target.value)
@@ -173,7 +173,7 @@ export default function LoginPage() {
               Contraseña
               <input
                 autoComplete="current-password"
-                className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2.5 outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
                 maxLength={mode === "register" ? 200 : 1024}
                 minLength={mode === "register" ? 14 : undefined}
                 onChange={(event) =>

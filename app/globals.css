@@ -5,6 +5,8 @@
   --foreground: #25364b;
   --pp-ink: #25364b;
   --pp-border: #d8e1ec;
+  --pp-primary: #3280ee;
+  --pp-primary-hover: #2268ca;
 }
 
 @theme inline {
@@ -20,10 +22,48 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 .planeta-screen {
+  width: 100%;
+  min-width: 0;
   min-height: 100vh;
   background-color: var(--background);
   color: var(--pp-ink);
+}
+
+.planeta-screen :where(main, section, article, form, aside) {
+  min-width: 0;
+}
+
+.planeta-screen :where(h1, h2, h3, p, td, th, label, button, a) {
+  overflow-wrap: anywhere;
+}
+
+.planeta-screen :where(input, select, textarea) {
+  max-width: 100%;
+}
+
+.planeta-screen :where(.overflow-x-auto, .overflow-x-scroll) {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #9aabbe transparent;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.planeta-screen :where(button, a) {
+  touch-action: manipulation;
+}
+
+.planeta-screen :is([class~="bg-[#D94B3D]"], [class~="bg-red-700"]) {
+  background-color: var(--pp-primary);
+}
+
+.planeta-screen :is([class~="hover:bg-[#B93A31]"], [class~="hover:bg-red-800"]):hover {
+  background-color: var(--pp-primary-hover);
 }
 
 .planeta-screen :is(.bg-stone-100, .bg-slate-100) {
@@ -48,12 +88,46 @@ body {
 }
 
 .planeta-screen :is(button, a):focus-visible {
-  outline: 3px solid rgb(217 75 61 / 45%);
+  outline: 3px solid rgb(50 128 238 / 45%);
   outline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .planeta-screen :where(button, input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-height: 44px;
+  }
+
+  .planeta-screen :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: 16px;
+  }
+
+  .planeta-screen :where(input[type="checkbox"], input[type="radio"]) {
+    min-width: 1rem;
+    min-height: 1rem;
+  }
+
+  .planeta-screen :where(textarea) {
+    min-height: 6rem;
+  }
 }
 
 .ticket-print {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

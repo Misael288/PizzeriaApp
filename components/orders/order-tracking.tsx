@@ -179,14 +179,33 @@ export function OrderTracking({ token }: OrderTrackingProps) {
   };
 
   return (
-    <main className="planeta-screen min-h-screen bg-stone-100 px-4 py-10 sm:px-6">
-      <section className="mx-auto max-w-2xl rounded-3xl bg-white p-6 shadow-sm sm:p-8">
-        <p className="text-sm font-bold uppercase tracking-[0.2em] text-red-700">
+    <main className="planeta-screen min-h-screen bg-stone-100">
+      <header className="bg-[#25364B] text-white shadow-md">
+        <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+          <Link
+            aria-label="Pizzería Planeta, menú"
+            className="text-xl font-extrabold tracking-tight sm:text-2xl"
+            href="/"
+          >
+            Pizzería Planeta
+          </Link>
+          <div className="flex items-center gap-3 sm:gap-6">
+            <h1 className="text-lg font-bold sm:text-xl">
+              Seguimiento de pedido
+            </h1>
+            <span className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-extrabold tracking-[0.12em]">
+              CLIENTE
+            </span>
+          </div>
+        </div>
+      </header>
+      <section className="mx-4 my-6 max-w-2xl rounded-3xl bg-white p-6 shadow-sm sm:mx-auto sm:my-10 sm:p-8">
+        <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
           Pizzería Planeta · Seguimiento privado
         </p>
-        <h1 className="mt-2 text-3xl font-bold text-stone-900">
+        <h2 className="mt-2 text-3xl font-bold text-stone-900">
           Estado de tu pedido
-        </h1>
+        </h2>
         <p className="mt-2 text-sm text-stone-500">
           Esta página se actualiza automáticamente cada 10 segundos y al volver
           a abrir la pestaña.
@@ -228,7 +247,7 @@ export function OrderTracking({ token }: OrderTrackingProps) {
                   cuando lo confirme.
                 </p>
               ) : ["RECIBIDO", "EN_PREPARACION"].includes(order.status) ? (
-                <p className="mt-3 text-red-800">
+                <p className="mt-3 text-blue-800">
                   Tiempo aproximado para estar listo:{" "}
                   <strong>{order.etaMinutes ?? 0} min</strong>
                 </p>
@@ -337,8 +356,10 @@ export function OrderTracking({ token }: OrderTrackingProps) {
                       {item.size ? ` · ${item.size}` : ""}
                       {item.extras.length > 0 && (
                         <ul className="mt-1 text-xs text-stone-500">
-                          {item.extras.map((extra) => (
-                            <li key={extra.name}>
+                          {item.extras.map((extra, extraIndex) => (
+                            <li
+                              key={`${extra.name}-${extra.description ?? ""}-${extraIndex}`}
+                            >
                               + {extra.name}
                               {extra.description ? ` — ${extra.description}` : ""}
                             </li>
@@ -375,8 +396,11 @@ export function OrderTracking({ token }: OrderTrackingProps) {
                     <li key={`${item.name}-${item.size ?? ""}-${index}`}>
                       {item.quantity} × {item.name}
                       {item.size ? ` · ${item.size}` : ""}
-                      {item.extras.map((extra) => (
-                        <span className="block" key={extra.name}>
+                      {item.extras.map((extra, extraIndex) => (
+                        <span
+                          className="block"
+                          key={`${extra.name}-${extra.description ?? ""}-${extraIndex}`}
+                        >
                           + {extra.name}
                           {extra.description ? ` — ${extra.description}` : ""}
                         </span>

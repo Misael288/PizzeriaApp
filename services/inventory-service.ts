@@ -19,6 +19,10 @@ import type {
   RecipeInput,
 } from "@/validators/inventory-validator";
 import { containsForbiddenText } from "@/services/profanity-service";
+import {
+  filterUnambiguousMenuItems,
+  isInventoryRecipeAvailable,
+} from "@/lib/catalog/menu-rules";
 
 class InventoryServiceError extends Error {
   constructor(
@@ -47,20 +51,17 @@ const isSizeAvailable = (
       : sizeId === null
         ? []
         : product.recetas.filter((entry) => entry.id_tamano === null);
-  return (
-    recipe.length > 0 &&
-    recipe.every(
-      (line) =>
-        !line.ingredientes.bloqueado &&
-        line.ingredientes.activo &&
-        line.ingredientes.tipo === "INGREDIENTE" &&
-        line.ingredientes.stock_actual.greaterThan(
-          line.ingredientes.stock_minimo,
-        ) &&
-        line.ingredientes.stock_actual.greaterThanOrEqualTo(
-          line.cantidad_requerida,
-        ),
-    )
+  return isInventoryRecipeAvailable(
+    recipe.map((line) => ({
+      active: !line.ingredientes.bloqueado && line.ingredientes.activo,
+      ingredient: line.ingredientes.tipo === "INGREDIENTE",
+      aboveMinimum: line.ingredientes.stock_actual.greaterThan(
+        line.ingredientes.stock_minimo,
+      ),
+      enoughStock: line.ingredientes.stock_actual.greaterThanOrEqualTo(
+        line.cantidad_requerida,
+      ),
+    })),
   );
 };
 
@@ -78,22 +79,6 @@ const getProductAvailability = (product: InventoryProduct) => {
             available: product.disponible && isSizeAvailable(product, null),
           },
         ];
-  if (product.tipo_producto === "REFRESCO") {
-    const drinkSizes =
-        product.producto_tamanos.length > 0
-          ? product.producto_tamanos.map((size) => ({
-              sizeId: size.id_tamano,
-              available: product.disponible,
-            }))
-          : [{ sizeId: null, available: product.disponible }];
-    return {
-        productId: product.id_producto,
-        manuallyEnabled: product.disponible,
-        available: product.disponible,
-        recipeConfigured: true,
-        sizes: drinkSizes,
-    };
-  }
   return {
     productId: product.id_producto,
     manuallyEnabled: product.disponible,
@@ -318,7 +303,7 @@ const removeUnusedIngredient = async (id: number) => {
 
 const getAvailableExtraIngredients = async () => {
   const ingredients = await listAvailableExtraIngredients();
-  return ingredients
+  const availableIngredients = ingredients
     .filter((ingredient) =>
       ingredient.stock_actual.greaterThan(ingredient.stock_minimo),
     )
@@ -330,6 +315,7 @@ const getAvailableExtraIngredients = async () => {
       extraPrice: ingredient.precio_extra.toString(),
       extraQuantity: ingredient.cantidad_extra.toString(),
     }));
+  return filterUnambiguousMenuItems(availableIngredients);
 };
 
 const saveRecipe = async (productId: number, data: RecipeInput) => {

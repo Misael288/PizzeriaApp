@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/database/prisma";
+import { filterUnambiguousMenuItems } from "@/lib/catalog/menu-rules";
 import type {
   GuestOrderInput,
   OrderPriority,
@@ -235,6 +236,41 @@ const createGuestOrder = (
     if (extraIngredients.length !== extraIds.length) {
       throw new Error("ORDER_EXTRA_UNAVAILABLE");
     }
+    if (extraIds.length > 0) {
+      const availableExtras = await transaction.ingredientes.findMany({
+        where: {
+          tipo: "INGREDIENTE",
+          activo: true,
+          bloqueado: false,
+          stock_actual: { gt: 0 },
+        },
+        select: {
+          id_ingrediente: true,
+          nombre: true,
+          stock_actual: true,
+          stock_minimo: true,
+        },
+      });
+      const unambiguousExtraIds = new Set(
+        filterUnambiguousMenuItems(
+          availableExtras
+            .filter((ingredient) =>
+              ingredient.stock_actual.greaterThan(ingredient.stock_minimo),
+            )
+            .map((ingredient) => ({
+              id: ingredient.id_ingrediente,
+              name: ingredient.nombre,
+            })),
+        ).map((ingredient) => ingredient.id),
+      );
+      if (
+        extraIngredients.some(
+          (ingredient) => !unambiguousExtraIds.has(ingredient.id_ingrediente),
+        )
+      ) {
+        throw new Error("ORDER_EXTRA_AMBIGUOUS");
+      }
+    }
 
     const lines = data.items.map((item) => {
       const product = products.find(
@@ -417,6 +453,11 @@ const listActiveOrders = () =>
         select: { nombre_archivo: true, tipo_contenido: true, creado_en: true },
       },
       estados_pedido: { select: { nombre: true } },
+      historial_pedidos: {
+        orderBy: [{ creado_en: "desc" }, { id_historial: "desc" }],
+        take: 1,
+        select: { creado_en: true },
+      },
       detalle_pedido: {
         include: {
           productos: { select: { nombre: true } },

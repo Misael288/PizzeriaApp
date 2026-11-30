@@ -2,6 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
+import {
+  isOrderStatusStale,
+  STALE_ORDER_REVIEW_MINUTES,
+} from "@/lib/catalog/menu-rules";
+
 type UserRole = "ADMIN" | "CASHIER";
 type OrderStatus =
   | "RECIBIDO"
@@ -15,6 +20,7 @@ type OrderPriority = "NORMAL" | "ALTA" | "URGENTE";
 type StaffOrder = {
   id: number;
   createdAt: string;
+  lastStatusChangedAt: string;
   deliveryType: string;
   deliveryAddress: string | null;
   total: string | number;
@@ -369,12 +375,17 @@ export function StaffOrderQueue({ role }: StaffOrderQueueProps) {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <span className="text-xl font-bold">Pizzería Planeta</span>
           <span className="text-lg font-semibold">Comandas</span>
-          <a
-            className="rounded-lg border border-white/30 px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10"
-            href="/dashboard"
-          >
-            Volver al panel
-          </a>
+          <div className="flex items-center gap-3">
+            <span className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-extrabold tracking-[0.12em]">
+              {isAdmin ? "ADMINISTRADOR" : "CAJERO"}
+            </span>
+            <a
+              className="rounded-lg border border-white/30 px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10"
+              href="/dashboard"
+            >
+              Volver al panel
+            </a>
+          </div>
         </div>
       </div>
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -457,6 +468,17 @@ export function StaffOrderQueue({ role }: StaffOrderQueueProps) {
                 Math.floor(
                   (now - new Date(order.createdAt).getTime()) / 60_000,
                 ),
+              );
+              const statusAgeMinutes = Math.max(
+                0,
+                Math.floor(
+                  (now - new Date(order.lastStatusChangedAt).getTime()) / 60_000,
+                ),
+              );
+              const needsReview = isOrderStatusStale(
+                order.lastStatusChangedAt,
+                now,
+                STALE_ORDER_REVIEW_MINUTES,
               );
               const canEditPriority =
                 order.status === "PENDIENTE_CONFIRMACION" ||
@@ -560,19 +582,30 @@ export function StaffOrderQueue({ role }: StaffOrderQueueProps) {
                       {order.deliveryAddress}
                     </p>
                   )}
+                  {needsReview && (
+                    <p
+                      className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900"
+                      role="status"
+                    >
+                      Revisar pedido: sin cambio de estado desde hace{" "}
+                      {statusAgeMinutes >= 1440
+                        ? `${Math.floor(statusAgeMinutes / 1440)} días`
+                        : statusAgeMinutes >= 60
+                          ? `${Math.floor(statusAgeMinutes / 60)} h`
+                          : `${statusAgeMinutes} min`}
+                      . Confirma su situación antes de actualizarlo.
+                    </p>
+                  )}
                   <ul className="mt-4 space-y-1 border-t border-[#D9E2EC] pt-3 text-sm font-medium text-[#263238]">
                     {order.items.map((item, index) => (
                       <li key={`${item.name}-${item.size ?? ""}-${index}`}>
                         {item.quantity} × {item.name}
                         {item.size ? ` · ${item.size}` : ""}
-                        {item.extras.map((extra) => (
-                          <span className="block" key={extra.name}>
-                            + {extra.name}
-                            {extra.description ? ` — ${extra.description}` : ""}
-                          </span>
-                        ))}
-                        {item.extras.map((extra) => (
-                          <span className="block pl-4 text-xs text-stone-600" key={extra.name}>
+                        {item.extras.map((extra, extraIndex) => (
+                          <span
+                            className="block"
+                            key={`${extra.name}-${extra.description ?? ""}-${extraIndex}`}
+                          >
                             + {extra.name}
                             {extra.description ? ` — ${extra.description}` : ""}
                           </span>
@@ -800,8 +833,11 @@ export function StaffOrderQueue({ role }: StaffOrderQueueProps) {
                             <li key={`${item.name}-${item.size ?? ""}-${index}`}>
                               <strong>{item.quantity} ×</strong> {item.name}
                               {item.size ? ` · ${item.size}` : ""}
-                              {item.extras.map((extra) => (
-                                <span className="block" key={extra.name}>
+                              {item.extras.map((extra, extraIndex) => (
+                                <span
+                                  className="block"
+                                  key={`${extra.name}-${extra.description ?? ""}-${extraIndex}`}
+                                >
                                   + {extra.name}
                                   {extra.description ? ` — ${extra.description}` : ""}
                                 </span>

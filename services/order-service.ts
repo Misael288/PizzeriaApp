@@ -242,6 +242,10 @@ const addGuestOrder = async (input: GuestOrderInput) => {
           "Los ingredientes extra solo se pueden agregar a pizzas.",
           422,
         ],
+        ORDER_EXTRA_AMBIGUOUS: [
+          "Uno o más ingredientes extra tienen nombres duplicados y no se pueden seleccionar hasta que Inventario los revise.",
+          409,
+        ],
         ORDER_PROFANITY_INVALID: [
           "El nombre o la dirección contiene una palabra no permitida.",
           422,
@@ -352,6 +356,8 @@ const getStaffOrderQueue = async () => {
     orders: orders.map((order) => ({
       id: order.id_pedido,
       createdAt: order.fecha,
+      lastStatusChangedAt:
+        order.historial_pedidos[0]?.creado_en ?? order.fecha,
       deliveryType: normalizeDeliveryType(order.tipo_entrega),
       deliveryAddress: order.direccion_entrega,
       total: order.total,

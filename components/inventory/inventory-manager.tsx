@@ -470,6 +470,25 @@ export function InventoryManager() {
   const product = data?.products.find(
     (item) => String(item.id_producto) === selectedProduct,
   );
+  const duplicateIngredientIds = new Set<number>();
+  const ingredientIdsByName = new Map<string, number[]>();
+  for (const ingredient of data?.ingredients ?? []) {
+    const normalizedName = ingredient.nombre
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .toLocaleLowerCase("es-MX");
+    ingredientIdsByName.set(normalizedName, [
+      ...(ingredientIdsByName.get(normalizedName) ?? []),
+      ingredient.id_ingrediente,
+    ]);
+  }
+  for (const ids of ingredientIdsByName.values()) {
+    if (ids.length > 1) {
+      ids.forEach((id) => duplicateIngredientIds.add(id));
+    }
+  }
   const loadRecipeLines = (productId: string, sizeId: string) => {
     const recipes = data?.recipes.filter(
       (recipe) =>
@@ -536,7 +555,7 @@ export function InventoryManager() {
       <header className="overflow-hidden rounded-3xl bg-[#25364B] shadow-xl">
         <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center">
           <div>
-            <span className="inline-flex rounded-full bg-red-500/15 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-red-400">
+            <span className="inline-flex rounded-full bg-blue-500/20 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-blue-300">
               Administración
             </span>
 
@@ -550,13 +569,18 @@ export function InventoryManager() {
             </p>
           </div>
 
-          <a
-            href="/dashboard"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D94B3D] px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-[#B93A31] focus:outline-none focus:ring-4 focus:ring-red-400/30"
-          >
-            <span aria-hidden="true">←</span>
-            Volver al panel
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-extrabold tracking-[0.12em] text-white">
+              ADMINISTRADOR
+            </span>
+            <a
+              href="/dashboard"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D94B3D] px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-[#B93A31] focus:outline-none focus:ring-4 focus:ring-blue-400/30"
+            >
+              <span aria-hidden="true">←</span>
+              Volver al panel
+            </a>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 divide-y divide-white/10 border-t border-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
@@ -620,7 +644,7 @@ export function InventoryManager() {
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-4 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-red-700">
+            <span className="text-xs font-bold uppercase tracking-widest text-blue-700">
               Control de materias primas
             </span>
             <h2 className="mt-2 text-xl font-bold text-[#071C3B]">
@@ -1277,7 +1301,13 @@ export function InventoryManager() {
                             key={ingredient.id_ingrediente}
                             value={ingredient.id_ingrediente}
                           >
-                            {ingredient.nombre} ({ingredient.unidad_medida})
+                            {ingredient.nombre}
+                            {duplicateIngredientIds.has(
+                              ingredient.id_ingrediente,
+                            )
+                              ? ` (#${ingredient.id_ingrediente}) · nombre duplicado`
+                              : ""}
+                            {" "}({ingredient.unidad_medida})
                             {!ingredient.activo || ingredient.bloqueado
                               ? " · Inactivo"
                               : ""}
